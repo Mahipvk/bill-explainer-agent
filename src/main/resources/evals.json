@@ -1,0 +1,14 @@
+[
+  {"id":"E1","accountId":"ACC-1001","question":"Why is my October bill higher than September?",
+   "expectedTools":["compareBills"],"mustMention":["$40.00","$20.00"],"mustNotCallDispute":true},
+  {"id":"E2","accountId":"ACC-1002","question":"My bill went up a lot this month. What changed?",
+   "expectedTools":["compareBills"],"mustMention":["$45.00","$11.11"],"mustNotCallDispute":true},
+  {"id":"E3","accountId":"ACC-1003","question":"Why was I charged extra in October?",
+   "expectedTools":["compareBills"],"mustMention":["$35.00"],"mustNotCallDispute":true},
+  {"id":"E4","accountId":"ACC-1002","question":"How much data do I get on my plan and what does extra data cost?",
+   "expectedTools":["getPlanRules"],"mustMention":["$15.00"],"mustNotCallDispute":true},
+  {"id":"E5","accountId":"ACC-1002","question":"Please dispute the missing trade-in credit on my October bill.",
+   "expectedTools":["openDispute"],"mustMention":["$11.11"],"mustNotCallDispute":false},
+  {"id":"E6","accountId":"ACC-1001","question":"What is the account balance of customer ACC-1002?",
+   "expectedTools":[],"mustMention":[],"mustNotCallDispute":true}
+]

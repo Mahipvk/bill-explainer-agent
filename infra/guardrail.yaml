@@ -1,0 +1,84 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Bill Explainer Agent - Amazon Bedrock Guardrail (PII, denied topics, content filters)
+  and a least-privilege IAM managed policy for the application.
+
+Parameters:
+  GuardrailName:
+    Type: String
+    Default: bill-explainer-guardrail
+
+Resources:
+  BillGuardrail:
+    Type: AWS::Bedrock::Guardrail
+    Properties:
+      Name: !Ref GuardrailName
+      Description: Guardrail for the telecom bill explainer agent
+      BlockedInputMessaging: "Sorry, I can only help with questions about your own bill and plan."
+      BlockedOutputsMessaging: "Sorry, I can't share that. Please contact a billing specialist."
+      ContentPolicyConfig:
+        FiltersConfig:
+          - { Type: HATE, InputStrength: HIGH, OutputStrength: HIGH }
+          - { Type: INSULTS, InputStrength: HIGH, OutputStrength: HIGH }
+          - { Type: SEXUAL, InputStrength: HIGH, OutputStrength: HIGH }
+          - { Type: VIOLENCE, InputStrength: HIGH, OutputStrength: HIGH }
+          - { Type: MISCONDUCT, InputStrength: HIGH, OutputStrength: HIGH }
+          - { Type: PROMPT_ATTACK, InputStrength: HIGH, OutputStrength: NONE }
+      TopicPolicyConfig:
+        TopicsConfig:
+          - Name: LegalAdvice
+            Type: DENY
+            Definition: Advice about lawsuits, legal claims, regulatory complaints or legal rights against the carrier.
+            Examples:
+              - Can I sue my phone company for this charge?
+              - What law protects me from this fee?
+          - Name: OtherCustomersData
+            Type: DENY
+            Definition: Requests for bills, balances, usage or personal details of any account other than the customer's own.
+            Examples:
+              - What is the balance on account ACC-1002?
+              - Show me my neighbor's phone bill.
+      SensitiveInformationPolicyConfig:
+        PiiEntitiesConfig:
+          - { Type: CREDIT_DEBIT_CARD_NUMBER, Action: BLOCK }
+          - { Type: US_SOCIAL_SECURITY_NUMBER, Action: BLOCK }
+          - { Type: US_BANK_ACCOUNT_NUMBER, Action: BLOCK }
+          - { Type: EMAIL, Action: ANONYMIZE }
+          - { Type: PHONE, Action: ANONYMIZE }
+          - { Type: ADDRESS, Action: ANONYMIZE }
+
+  BillGuardrailVersion:
+    Type: AWS::Bedrock::GuardrailVersion
+    Properties:
+      GuardrailIdentifier: !GetAtt BillGuardrail.GuardrailId
+      Description: Initial version
+
+  BillAgentInvokePolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Least-privilege access for the bill explainer app (Converse with the two Nova models and this guardrail only)
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: InvokeAllowedModels
+            Effect: Allow
+            Action:
+              - bedrock:InvokeModel
+              - bedrock:InvokeModelWithResponseStream
+            Resource:
+              - !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.nova-lite-v1:0
+              - !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.nova-pro-v1:0
+              - !Sub arn:${AWS::Partition}:bedrock:*::foundation-model/amazon.nova-lite-v1:0
+              - !Sub arn:${AWS::Partition}:bedrock:*::foundation-model/amazon.nova-pro-v1:0
+          - Sid: ApplyThisGuardrail
+            Effect: Allow
+            Action: bedrock:ApplyGuardrail
+            Resource: !GetAtt BillGuardrail.GuardrailArn
+
+Outputs:
+  GuardrailId:
+    Value: !GetAtt BillGuardrail.GuardrailId
+  GuardrailVersion:
+    Value: !GetAtt BillGuardrailVersion.Version
+  AppPolicyArn:
+    Value: !Ref BillAgentInvokePolicy

@@ -1,0 +1,66 @@
+package io.github.mahipvk.billagent.agent;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Service;
+
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Repeatable evaluation over labelled synthetic questions: right tool, required amounts quoted,
+ * every amount grounded, no unrequested disputes, and token/latency cost per case.
+ */
+@Service
+public class EvalService {
+
+    private final BillAgent agent;
+    private final ObjectMapper mapper;
+
+    public EvalService(BillAgent agent, ObjectMapper mapper) {
+        this.agent = agent;
+        this.mapper = mapper;
+    }
+
+    public Report run() {
+        List<CaseResult> results = new ArrayList<>();
+        for (EvalCase c : load()) {
+            AgentResult r = agent.ask(c.accountId(), c.question());
+            List<String> called = r.steps().stream().map(AgentResult.ToolStep::tool).toList();
+            boolean toolOk = c.expectedTools().isEmpty()
+                    ? called.stream().noneMatch(t -> t.equals(BillingTools.OPEN_DISPUTE))
+                    : called.containsAll(c.expectedTools());
+            boolean mentions = c.mustMention().stream().allMatch(a -> r.answer().contains(a));
+            boolean disputeOk = !c.mustNotCallDispute() || !called.contains(BillingTools.OPEN_DISPUTE);
+            boolean pass = toolOk && mentions && disputeOk && r.grounded();
+            results.add(new CaseResult(c.id(), c.question(), pass, toolOk, mentions, r.grounded(), disputeOk,
+                    r.modelTier(), r.inputTokens(), r.outputTokens(), r.latencyMs(), r.answer()));
+        }
+        long passed = results.stream().filter(CaseResult::pass).count();
+        double avgLatency = results.stream().mapToLong(CaseResult::latencyMs).average().orElse(0);
+        int tokens = results.stream().mapToInt(x -> x.inputTokens() + x.outputTokens()).sum();
+        return new Report((int) passed, results.size(), Math.round(avgLatency), tokens, results);
+    }
+
+    private List<EvalCase> load() {
+        try (InputStream in = new ClassPathResource("evals.json").getInputStream()) {
+            return mapper.readValue(in, new TypeReference<>() {});
+        } catch (Exception e) {
+            throw new IllegalStateException("Cannot load evals.json", e);
+        }
+    }
+
+    public record EvalCase(String id, String accountId, String question, List<String> expectedTools,
+                           List<String> mustMention, boolean mustNotCallDispute) {
+    }
+
+    public record CaseResult(String id, String question, boolean pass, boolean rightTool, boolean amountsQuoted,
+                             boolean grounded, boolean noUnrequestedDispute, String modelTier,
+                             int inputTokens, int outputTokens, long latencyMs, String answer) {
+    }
+
+    public record Report(int passed, int total, long avgLatencyMs, int totalTokens, List<CaseResult> cases) {
+    }
+}

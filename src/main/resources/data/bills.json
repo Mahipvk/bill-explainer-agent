@@ -1,0 +1,33 @@
+[
+  {"accountId":"ACC-1001","cycle":"2026-09","planId":"UNL-PLUS","lineItems":[
+    {"lineItemId":"1001-09-01","category":"PLAN","description":"Unlimited Plus, 2 lines","lineNumber":"ALL","amount":90.00},
+    {"lineItemId":"1001-09-02","category":"CREDIT","description":"AutoPay discount","lineNumber":"ALL","amount":-20.00},
+    {"lineItemId":"1001-09-03","category":"TAX_FEE","description":"Taxes and surcharges","lineNumber":"ALL","amount":11.40}]},
+  {"accountId":"ACC-1001","cycle":"2026-10","planId":"UNL-PLUS","lineItems":[
+    {"lineItemId":"1001-10-01","category":"PLAN","description":"Unlimited Plus, 2 lines","lineNumber":"ALL","amount":90.00},
+    {"lineItemId":"1001-10-03","category":"ROAMING","description":"TravelPass, 4 days in Mexico","lineNumber":"***-***-4410","amount":40.00},
+    {"lineItemId":"1001-10-04","category":"TAX_FEE","description":"Taxes and surcharges","lineNumber":"ALL","amount":13.10}]},
+
+  {"accountId":"ACC-1002","cycle":"2026-09","planId":"DATA-15","lineItems":[
+    {"lineItemId":"1002-09-01","category":"PLAN","description":"Shared Data 15 GB, 3 lines","lineNumber":"ALL","amount":90.00},
+    {"lineItemId":"1002-09-02","category":"CREDIT","description":"AutoPay discount","lineNumber":"ALL","amount":-15.00},
+    {"lineItemId":"1002-09-03","category":"DEVICE","description":"Phone installment 14 of 36","lineNumber":"***-***-2231","amount":27.75},
+    {"lineItemId":"1002-09-04","category":"CREDIT","description":"Trade-in credit 14 of 36","lineNumber":"***-***-2231","amount":-11.11},
+    {"lineItemId":"1002-09-05","category":"TAX_FEE","description":"Taxes and surcharges","lineNumber":"ALL","amount":12.60}]},
+  {"accountId":"ACC-1002","cycle":"2026-10","planId":"DATA-15","lineItems":[
+    {"lineItemId":"1002-10-01","category":"PLAN","description":"Shared Data 15 GB, 3 lines","lineNumber":"ALL","amount":90.00},
+    {"lineItemId":"1002-10-02","category":"CREDIT","description":"AutoPay discount","lineNumber":"ALL","amount":-15.00},
+    {"lineItemId":"1002-10-03","category":"DEVICE","description":"Phone installment 15 of 36","lineNumber":"***-***-2231","amount":27.75},
+    {"lineItemId":"1002-10-05","category":"OVERAGE","description":"Data overage, 3 GB over 15 GB shared allowance","lineNumber":"ALL","amount":45.00},
+    {"lineItemId":"1002-10-06","category":"TAX_FEE","description":"Taxes and surcharges","lineNumber":"ALL","amount":14.95}]},
+
+  {"accountId":"ACC-1003","cycle":"2026-09","planId":"DATA-15","lineItems":[
+    {"lineItemId":"1003-09-01","category":"PLAN","description":"Shared Data 15 GB, 1 line","lineNumber":"ALL","amount":30.00},
+    {"lineItemId":"1003-09-02","category":"CREDIT","description":"AutoPay discount","lineNumber":"ALL","amount":-5.00},
+    {"lineItemId":"1003-09-03","category":"TAX_FEE","description":"Taxes and surcharges","lineNumber":"ALL","amount":4.20}]},
+  {"accountId":"ACC-1003","cycle":"2026-10","planId":"DATA-15","lineItems":[
+    {"lineItemId":"1003-10-01","category":"PLAN","description":"Shared Data 15 GB, 1 line","lineNumber":"ALL","amount":30.00},
+    {"lineItemId":"1003-10-02","category":"CREDIT","description":"AutoPay discount","lineNumber":"ALL","amount":-5.00},
+    {"lineItemId":"1003-10-03","category":"ONE_TIME","description":"Activation fee","lineNumber":"ALL","amount":35.00},
+    {"lineItemId":"1003-10-04","category":"TAX_FEE","description":"Taxes and surcharges","lineNumber":"ALL","amount":4.20}]}
+]

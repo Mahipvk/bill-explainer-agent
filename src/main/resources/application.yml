@@ -1,0 +1,15 @@
+server:
+  port: 8080
+
+llm:
+  provider: bedrock
+
+bedrock:
+  region: ${AWS_REGION:us-east-1}
+  # Cross-region inference profile ids (prefix "us."). Change to any Converse-capable model you have access to.
+  fast-model-id: ${BEDROCK_FAST_MODEL:us.amazon.nova-lite-v1:0}
+  smart-model-id: ${BEDROCK_SMART_MODEL:us.amazon.nova-pro-v1:0}
+  # From the CloudFormation stack outputs (infra/guardrail.yaml). Leave blank to run without a guardrail.
+  guardrail-id: ${BEDROCK_GUARDRAIL_ID:}
+  guardrail-version: ${BEDROCK_GUARDRAIL_VERSION:1}
+  max-tokens: 800

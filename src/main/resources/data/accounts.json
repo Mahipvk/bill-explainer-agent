@@ -1,0 +1,5 @@
+[
+  {"accountId":"ACC-1001","holderFirstName":"Priya","planId":"UNL-PLUS","lines":2,"autoPay":false},
+  {"accountId":"ACC-1002","holderFirstName":"Marcus","planId":"DATA-15","lines":3,"autoPay":true},
+  {"accountId":"ACC-1003","holderFirstName":"Elena","planId":"DATA-15","lines":1,"autoPay":true}
+]

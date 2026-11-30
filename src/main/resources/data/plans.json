@@ -1,0 +1,6 @@
+[
+  {"planId":"UNL-PLUS","name":"Unlimited Plus","monthlyPricePerLine":45.00,"dataAllowanceGb":null,"overagePerGb":0.00,"autoPayDiscountPerLine":10.00,
+   "rules":["Unlimited data; speeds may slow after 50 GB of premium data in a cycle.","$10 per line AutoPay discount requires AutoPay with a bank account.","International roaming is billed at $10 per day per line on days the line is used abroad (TravelPass).","Plan price is prorated when a plan changes mid-cycle."]},
+  {"planId":"DATA-15","name":"Shared Data 15 GB","monthlyPricePerLine":30.00,"dataAllowanceGb":15,"overagePerGb":15.00,"autoPayDiscountPerLine":5.00,
+   "rules":["15 GB of data shared across all lines each cycle.","Data above the shared allowance is billed at $15 per GB, rounded up to the next whole GB.","$5 per line AutoPay discount requires AutoPay.","Device installments are billed monthly until paid off; trade-in credits are applied monthly over 36 months."]}
+]

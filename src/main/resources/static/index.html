@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill Explainer Agent</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#5b6475; --line:#dde1e8; --accent:#1f5eff; --ok:#16794c; --warn:#a15c00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:760px; margin:0 auto; padding:24px 16px; }
+  h1 { font-size:22px; margin:0 0 4px; } p.sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  label { font-size:13px; color:var(--muted); display:block; margin-bottom:4px; }
+  select, textarea { width:100%; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  textarea { min-height:70px; }
+  button { margin-top:10px; background:var(--accent); color:#fff; border:0; border-radius:6px; padding:8px 14px; font:inherit; cursor:pointer; }
+  button:disabled { opacity:.6; }
+  .meta { font-size:13px; color:var(--muted); margin-top:10px; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); }
+  pre { white-space:pre-wrap; background:var(--bg); padding:8px; border-radius:6px; font-size:12px; }
+  details summary { cursor:pointer; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bill Explainer Agent</h1>
+  <p class="sub">Amazon Bedrock Converse API with tool use and Guardrails. Synthetic accounts only.</p>
+  <div class="card">
+    <label for="acct">Account</label>
+    <select id="acct">
+      <option value="ACC-1001">ACC-1001 (Unlimited Plus, 2 lines)</option>
+      <option value="ACC-1002">ACC-1002 (Shared Data 15 GB, 3 lines)</option>
+      <option value="ACC-1003">ACC-1003 (Shared Data 15 GB, 1 line)</option>
+    </select>
+    <label for="q" style="margin-top:10px">Question</label>
+    <textarea id="q">Why is my October bill higher than September?</textarea>
+    <button id="ask">Ask</button>
+  </div>
+  <div class="card" id="out" hidden>
+    <div id="answer"></div>
+    <div class="meta" id="meta"></div>
+    <details><summary>Tool calls</summary><pre id="steps"></pre></details>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+$('ask').onclick = async () => {
+  $('ask').disabled = true; $('ask').textContent = 'Thinking...';
+  try {
+    const res = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({accountId:$('acct').value, question:$('q').value})});
+    const r = await res.json();
+    $('out').hidden = false;
+    $('answer').textContent = r.answer || r.error;
+    $('meta').innerHTML = r.modelTier ? `${r.modelTier} model · ${r.inputTokens + r.outputTokens} tokens · ${r.latencyMs} ms · ` +
+      (r.grounded ? '<span class="ok">all amounts verified</span>' : '<span class="warn">blocked: unverified amounts</span>') +
+      (r.guardrailIntervened ? ' · <span class="warn">guardrail intervened</span>' : '') : '';
+    $('steps').textContent = (r.steps || []).map(s => `${s.tool} ${s.input}\n→ ${s.output}`).join('\n\n');
+  } finally { $('ask').disabled = false; $('ask').textContent = 'Ask'; }
+};
+</script>
+</body>
+</html>
