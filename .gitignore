@@ -4,4 +4,4 @@ target/
 .vscode/
 .DS_Store
 app.log
-eval-run*.json
+eval-*.json
