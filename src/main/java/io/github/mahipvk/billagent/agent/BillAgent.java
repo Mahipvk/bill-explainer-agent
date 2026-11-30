@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * Tool-using agent loop on the Bedrock Converse API:
@@ -30,12 +31,16 @@ public class BillAgent {
             Rules:
             - Use tools for every fact. Never guess amounts, dates, or plan terms.
             - For "why did my bill change" questions, call compareBills for the two most recent cycles (use getBill to learn available cycles if needed).
-            - Quote dollar amounts exactly as the tools return them. Do not do your own arithmetic beyond what the tools give.
+            - Quote dollar amounts exactly as the tools return them, always with cents (write $45.00, not $45). Do not do your own arithmetic beyond what the tools give.
+            - Month names in the question ("October", "this month", "last month") refer to the customer's available cycles listed below. Never ask the customer which year they mean.
             - Findings with severity LIKELY_ERROR are possible billing errors: tell the customer and offer to open a dispute.
             - Only call openDispute when the customer explicitly asks to dispute. Say that a human reviewer will decide.
             - Do not give legal or financial advice, and do not discuss other customers' accounts.
             - Keep answers under 150 words, with a short list of the charges that changed.
             """;
+
+    /** Some models (e.g. Amazon Nova) emit chain-of-thought in <thinking> tags; the customer must never see it. */
+    private static final Pattern THINKING = Pattern.compile("(?s)<thinking>.*?(</thinking>|$)");
 
     private final LlmClient llm;
     private final BillingTools tools;
@@ -52,6 +57,10 @@ public class BillAgent {
         String safeQuestion = PiiRedactor.redact(question);
         ModelRouter.Route route = router.route(safeQuestion);
 
+        List<String> cycles = tools.availableCycles(accountId);
+        String systemPrompt = SYSTEM_PROMPT + "\nThis customer's available billing cycles (YYYY-MM): " + cycles
+                + (cycles.isEmpty() ? "" : ". The current (most recent) cycle is " + cycles.get(cycles.size() - 1) + ".");
+
         List<ChatMessage> history = new ArrayList<>();
         history.add(ChatMessage.user(safeQuestion));
         List<AgentResult.ToolStep> steps = new ArrayList<>();
@@ -60,7 +69,7 @@ public class BillAgent {
         int out = 0;
 
         for (int turn = 0; turn < MAX_TURNS; turn++) {
-            LlmReply reply = llm.chat(route.modelId(), SYSTEM_PROMPT, history, tools.definitions());
+            LlmReply reply = llm.chat(route.modelId(), systemPrompt, history, tools.definitions());
             in += reply.inputTokens();
             out += reply.outputTokens();
 
@@ -103,7 +112,11 @@ public class BillAgent {
                 sb.append(t.text());
             }
         });
-        return sb.toString().trim();
+        return stripThinking(sb.toString());
+    }
+
+    public static String stripThinking(String text) {
+        return THINKING.matcher(text).replaceAll("").trim();
     }
 
     private static AgentResult finish(String answer, ModelRouter.Route route, List<AgentResult.ToolStep> steps,

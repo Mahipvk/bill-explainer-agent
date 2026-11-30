@@ -35,6 +35,11 @@ public class BillingTools {
         this.mapper = mapper;
     }
 
+    /** Billing cycles (YYYY-MM, oldest first) that exist for this account; used to ground the prompt. */
+    public List<String> availableCycles(String accountId) {
+        return repository.cycles(accountId);
+    }
+
     public List<ToolDefinition> definitions() {
         return List.of(
                 new ToolDefinition(GET_BILL, "Get the itemized bill for one billing cycle of the customer's account.",

@@ -1,11 +1,14 @@
 package io.github.mahipvk.billagent;
 
+import io.github.mahipvk.billagent.agent.BillAgent;
+import io.github.mahipvk.billagent.agent.EvalService;
 import io.github.mahipvk.billagent.agent.GroundingChecker;
 import io.github.mahipvk.billagent.agent.ModelRouter;
 import io.github.mahipvk.billagent.agent.PiiRedactor;
 import io.github.mahipvk.billagent.llm.BedrockProperties;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,5 +42,18 @@ class GuardsTest {
         assertThat(router.route("What plan am I on?").tier()).isEqualTo("FAST");
         assertThat(router.route("Why did my bill go up?").tier()).isEqualTo("SMART");
         assertThat(router.route("Please dispute this charge").tier()).isEqualTo("SMART");
+    }
+
+    @Test
+    void modelThinkingIsNeverShownToTheCustomer() {
+        assertThat(BillAgent.stripThinking("<thinking>check cycles</thinking>\nYour bill rose $40.00."))
+                .isEqualTo("Your bill rose $40.00.");
+        assertThat(BillAgent.stripThinking("Answer. <thinking>unterminated")).isEqualTo("Answer.");
+    }
+
+    @Test
+    void evalComparesAmountsNumerically() {
+        assertThat(EvalService.amountsIn("a $45 overage and a $11.11 credit"))
+                .containsExactlyInAnyOrder(new BigDecimal("45.00"), new BigDecimal("11.11"));
     }
 }
